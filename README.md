@@ -69,6 +69,13 @@ nc your-receiver-host 30003
 Messages arrive sparsely when traffic is light — long gaps are normal and are
 not a fault.
 
+`RECEIVER_HOST` accepts a DNS hostname or an IP address. Use a hostname that
+resolves on the display’s Wi-Fi network so that moving the receiver to a new
+address only requires a DNS update. The firmware resolves the name when it
+reconnects. To verify the connection from the display itself, open `/api/stats`
+on its control panel: `linked` should be `true`, and `msgTotal` should rise
+as aircraft messages arrive.
+
 ## Build and flash
 
 PlatformIO does everything. If you don't have it, a project-local venv avoids
