@@ -44,13 +44,18 @@ static String lineBuf;
 
 // ---------- aircraft table (unchanged logic from the TFT_eSPI build) ----------
 
+// The whole table is searched for a match before a free slot is taken: a slot
+// freed by pruneStale() can sit ahead of the aircraft being looked up. A full
+// table gives up its oldest entry, cleared so nothing carries over.
 static Aircraft *findOrCreate(const char *hex) {
-  Aircraft *oldest = nullptr;
+  Aircraft *spare = nullptr, *oldest = &fleet[0];
   for (int i = 0; i < MAX_AC; i++) {
     if (fleet[i].used && strcmp(fleet[i].hex, hex) == 0) return &fleet[i];
-    if (!fleet[i].used) return &fleet[i];
-    if (!oldest || fleet[i].lastSeen < oldest->lastSeen) oldest = &fleet[i];
+    if (!fleet[i].used && !spare) spare = &fleet[i];
+    if (fleet[i].lastSeen < oldest->lastSeen) oldest = &fleet[i];
   }
+  if (spare) return spare;
+  *oldest = Aircraft();
   return oldest;
 }
 
